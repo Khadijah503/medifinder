@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { medicines } from "@/data/mockData";
 import { Medicine } from "@/types";
@@ -9,20 +10,30 @@ import { Input } from "@/components/ui/input";
 import { Search, Filter, ShoppingCart, AlertCircle, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const categories = [...new Set(medicines.map(med => med.category))];
 
 const Medicines = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [filteredMedicines, setFilteredMedicines] = useState<Medicine[]>(medicines);
   const { toast } = useToast();
   
   useEffect(() => {
     setFilteredMedicines(
-      medicines.filter(med => 
-        med.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        med.category.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+      medicines.filter(med => {
+        const matchesSearch = med.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             med.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             med.description.toLowerCase().includes(searchTerm.toLowerCase());
+        
+        const matchesCategory = selectedCategory === "" || med.category === selectedCategory;
+        
+        return matchesSearch && matchesCategory;
+      })
     );
-  }, [searchTerm]);
+  }, [searchTerm, selectedCategory]);
 
   const handleAddToCart = (medicine: Medicine) => {
     toast({
@@ -50,10 +61,20 @@ const Medicines = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Button variant="outline" className="flex items-center gap-2 whitespace-nowrap">
-              <Filter className="h-4 w-4" />
-              Filtrer
-            </Button>
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <div className="flex items-center">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Catégorie" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Toutes les catégories</SelectItem>
+                {categories.map(category => (
+                  <SelectItem key={category} value={category}>{category}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Medicines list */}
@@ -85,8 +106,7 @@ const Medicines = () => {
                         variant="outline" 
                         size="sm"
                         onClick={() => {
-                          // Navigate to medicine detail
-                          console.log("View details:", medicine.name);
+                          navigate(`/medicine/${medicine.id}`);
                         }}
                       >
                         Détails

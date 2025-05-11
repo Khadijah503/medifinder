@@ -1,5 +1,5 @@
 
-import { Medicine, Pharmacy, TraditionalRemedy } from '../types';
+import { Medicine, Pharmacy, TraditionalRemedy, User } from '../types';
 
 // Médicaments mockés
 export const medicines: Medicine[] = [
