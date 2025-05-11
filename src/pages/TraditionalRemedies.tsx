@@ -6,28 +6,69 @@ import { TraditionalRemedy } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, Leaf, BookOpen, HeadacheFill } from "lucide-react";
+import { Search, Filter, Leaf, BookOpen, Headache, Thermometer, Cough, Lungs, Stomach, Sun, Droplet, Bandage } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Extraire toutes les conditions uniques (types de maux)
+// Define remedy categories
+const categoryGroups = {
+  "Problèmes cutanés": ["Acné", "Coups de soleil", "Irritations cutanées", "Plaies superficielles", "Psoriasis léger", "Brûlures légères"],
+  "Troubles digestifs": ["Ballonnements", "Constipation", "Indigestion", "Nausées", "Troubles digestifs"],
+  "Affections respiratoires": ["Rhume", "Toux", "Maux de gorge", "Infections respiratoires"],
+  "Inflammations et douleurs": ["Inflammations", "Maux de tête", "Fatigue", "Légère fièvre"],
+  "Brûlures et plaies": ["Brûlures", "Brûlures légères", "Plaies"]
+};
+
+// Map icons to categories
+const categoryIcons = {
+  "Problèmes cutanés": <Droplet className="h-5 w-5 text-blue-500" />,
+  "Troubles digestifs": <Stomach className="h-5 w-5 text-green-500" />,
+  "Affections respiratoires": <Lungs className="h-5 w-5 text-purple-500" />,
+  "Inflammations et douleurs": <Headache className="h-5 w-5 text-orange-500" />,
+  "Brûlures et plaies": <Bandage className="h-5 w-5 text-red-500" />
+};
+
+// Map icons to specific conditions
+const conditionIcons = {
+  "Acné": <Droplet className="h-4 w-4 text-blue-400" />,
+  "Coups de soleil": <Sun className="h-4 w-4 text-orange-400" />,
+  "Irritations cutanées": <Droplet className="h-4 w-4 text-pink-400" />,
+  "Plaies": <Bandage className="h-4 w-4 text-red-400" />,
+  "Maux de tête": <Headache className="h-4 w-4 text-purple-400" />,
+  "Fièvre": <Thermometer className="h-4 w-4 text-red-400" />,
+  "Toux": <Cough className="h-4 w-4 text-blue-500" />,
+  "Rhume": <Lungs className="h-4 w-4 text-blue-400" />,
+  "Troubles digestifs": <Stomach className="h-4 w-4 text-green-400" />
+};
+
+// Extract all unique conditions
 const allConditions = Array.from(
   new Set(
     traditionalRemedies.flatMap(remedy => remedy.conditions)
   )
 ).sort();
 
+// Create image URLs for remedies (using Unsplash placeholders)
+const remedyImages = {
+  "Neverdie": "https://images.unsplash.com/photo-1500673922987-e212871fec22?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+  "Miel naturel": "https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+  "Tisane de Kinkeliba": "https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+  "Cataplasme d'Aloe Vera": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+  "Infusion de Gingembre": "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+};
+
 const TraditionalRemedies = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRemedy, setSelectedRemedy] = useState<TraditionalRemedy | null>(null);
   const [filteredRemedies, setFilteredRemedies] = useState(traditionalRemedies);
   const [selectedCondition, setSelectedCondition] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   
   useEffect(() => {
     let filtered = traditionalRemedies;
     
-    // Filtrer par terme de recherche
+    // Filter by search term
     if (searchTerm) {
       filtered = filtered.filter(remedy => 
         remedy.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -38,15 +79,33 @@ const TraditionalRemedies = () => {
       );
     }
     
-    // Filtrer par condition (type de maux)
+    // Filter by condition
     if (selectedCondition !== "all") {
       filtered = filtered.filter(remedy =>
         remedy.conditions.includes(selectedCondition)
       );
     }
     
+    // Filter by category
+    if (selectedCategory !== "all") {
+      const conditionsInCategory = categoryGroups[selectedCategory as keyof typeof categoryGroups] || [];
+      filtered = filtered.filter(remedy =>
+        remedy.conditions.some(condition => conditionsInCategory.includes(condition))
+      );
+    }
+    
     setFilteredRemedies(filtered);
-  }, [searchTerm, selectedCondition]);
+  }, [searchTerm, selectedCondition, selectedCategory]);
+
+  // Get the image for a remedy
+  const getRemedyImage = (remedy: TraditionalRemedy) => {
+    return remedyImages[remedy.name as keyof typeof remedyImages] || "/placeholder.svg";
+  };
+
+  // Get icon for condition
+  const getConditionIcon = (condition: string) => {
+    return conditionIcons[condition as keyof typeof conditionIcons] || <Leaf className="h-4 w-4 text-green-500" />;
+  };
 
   return (
     <AppLayout>
@@ -72,26 +131,48 @@ const TraditionalRemedies = () => {
             </Button>
           </div>
 
-          {/* Tabs for conditions (types de maux) */}
+          {/* Categories and conditions */}
           {!selectedRemedy && (
-            <Tabs defaultValue="all" value={selectedCondition} onValueChange={setSelectedCondition} className="mb-6">
-              <div className="overflow-x-auto">
-                <TabsList className="inline-flex h-auto p-1 w-auto">
-                  <TabsTrigger value="all" className="px-3 py-1.5 text-sm">
-                    Tous les remèdes
-                  </TabsTrigger>
-                  {allConditions.map(condition => (
-                    <TabsTrigger 
-                      key={condition} 
-                      value={condition} 
-                      className="px-3 py-1.5 text-sm whitespace-nowrap"
-                    >
-                      {condition}
+            <div className="mb-6">
+              <Tabs defaultValue="all" value={selectedCategory} onValueChange={setSelectedCategory} className="mb-6">
+                <div className="overflow-x-auto">
+                  <TabsList className="inline-flex h-auto p-1 w-auto">
+                    <TabsTrigger value="all" className="px-3 py-1.5 text-sm">
+                      Toutes les catégories
                     </TabsTrigger>
-                  ))}
-                </TabsList>
-              </div>
-            </Tabs>
+                    {Object.keys(categoryGroups).map(category => (
+                      <TabsTrigger 
+                        key={category} 
+                        value={category} 
+                        className="px-3 py-1.5 text-sm whitespace-nowrap flex items-center gap-1"
+                      >
+                        {categoryIcons[category as keyof typeof categoryIcons]}
+                        {category}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </div>
+              </Tabs>
+
+              {selectedCategory !== "all" && (
+                <div className="mb-6">
+                  <h3 className="text-sm font-medium mb-2 text-gray-500">Filtrer par condition:</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {categoryGroups[selectedCategory as keyof typeof categoryGroups]?.map(condition => (
+                      <Badge 
+                        key={condition}
+                        variant={selectedCondition === condition ? "default" : "outline"} 
+                        className="cursor-pointer hover:bg-gray-100 flex items-center gap-1"
+                        onClick={() => setSelectedCondition(selectedCondition === condition ? "all" : condition)}
+                      >
+                        {getConditionIcon(condition)}
+                        {condition}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           {selectedRemedy ? (
@@ -110,11 +191,11 @@ const TraditionalRemedies = () => {
               
               <div className="p-6">
                 {/* Image */}
-                <div className="h-56 bg-gray-100 flex items-center justify-center mb-6 rounded-md">
+                <div className="h-56 bg-gray-100 flex items-center justify-center mb-6 rounded-md overflow-hidden">
                   <img 
-                    src={selectedRemedy.image} 
+                    src={getRemedyImage(selectedRemedy)} 
                     alt={selectedRemedy.name}
-                    className="max-h-full max-w-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 
@@ -123,7 +204,8 @@ const TraditionalRemedies = () => {
                   <p className="text-sm text-gray-500 mb-2">Catégorie: {selectedRemedy.category}</p>
                   <div className="flex flex-wrap gap-2 mb-4">
                     {selectedRemedy.conditions.map((condition, index) => (
-                      <Badge key={index} variant="outline" className="bg-medifinder-light">
+                      <Badge key={index} variant="outline" className="bg-medifinder-light flex items-center gap-1">
+                        {getConditionIcon(condition)}
                         {condition}
                       </Badge>
                     ))}
@@ -189,11 +271,11 @@ const TraditionalRemedies = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredRemedies.map((remedy) => (
                 <Card key={remedy.id} className="overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]" onClick={() => setSelectedRemedy(remedy)}>
-                  <div className="h-40 bg-gray-100 flex items-center justify-center">
+                  <div className="h-40 bg-gray-100 flex items-center justify-center overflow-hidden">
                     <img 
-                      src={remedy.image} 
+                      src={getRemedyImage(remedy)} 
                       alt={remedy.name}
-                      className="max-h-full max-w-full object-contain"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                   <CardContent className="p-4">
@@ -206,7 +288,8 @@ const TraditionalRemedies = () => {
                     
                     <div className="flex flex-wrap gap-1 mb-3">
                       {remedy.conditions.slice(0, 3).map((condition, index) => (
-                        <Badge key={index} variant="outline" className="text-xs bg-medifinder-light">
+                        <Badge key={index} variant="outline" className="text-xs bg-medifinder-light flex items-center gap-1">
+                          {getConditionIcon(condition)}
                           {condition}
                         </Badge>
                       ))}
