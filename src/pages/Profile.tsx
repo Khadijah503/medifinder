@@ -1,194 +1,306 @@
 
-import React from "react";
+import React, { useState } from "react";
 import AppLayout from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { User, MapPin, Phone, Mail, Clock, FileText } from "lucide-react";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { Calendar as CalendarIcon, X, User, MapPin, Mail, Phone, Save } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { currentUser } from "@/data/mockData";
+import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 const Profile = () => {
-  const [isEditing, setIsEditing] = React.useState(false);
-  const [userData, setUserData] = React.useState(currentUser);
-
-  const handleSave = () => {
-    // Here you would normally save to a database
-    setIsEditing(false);
-    console.log("Saving user data:", userData);
+  const { toast } = useToast();
+  const [user, setUser] = useState(currentUser);
+  
+  // Profile settings form state
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
+  const [phone, setPhone] = useState(user.phone || "");
+  
+  // Address form state
+  const [street, setStreet] = useState(user.address?.street || "");
+  const [city, setCity] = useState(user.address?.city || "");
+  const [postalCode, setPostalCode] = useState(user.address?.postalCode || "");
+  
+  // Date picker state
+  const [date, setDate] = useState<Date | undefined>(undefined);
+  
+  // Medical history form state
+  const [selectedConditions, setSelectedConditions] = useState<Record<string, boolean>>({
+    hypertension: false,
+    diabetes: false,
+    asthma: false,
+    allergies: false,
+  });
+  
+  const handleSaveProfile = () => {
+    setUser(prev => ({
+      ...prev,
+      name,
+      email,
+      phone,
+      address: {
+        street,
+        city,
+        postalCode
+      }
+    }));
+    
+    toast({
+      title: "Profil mis à jour",
+      description: "Vos informations ont été enregistrées avec succès.",
+    });
   };
-
+  
+  const handleAddMedicalHistory = () => {
+    toast({
+      title: "Historique médical mis à jour",
+      description: "Votre historique médical a été enregistré.",
+    });
+  };
+  
+  const handleProfileUpdate = (field: string, value: string) => {
+    switch(field) {
+      case 'name':
+        setName(value);
+        break;
+      case 'email':
+        setEmail(value);
+        break;
+      case 'phone':
+        setPhone(value);
+        break;
+      case 'street':
+        setStreet(value);
+        break;
+      case 'city':
+        setCity(value);
+        break;
+      case 'postalCode':
+        setPostalCode(value);
+        break;
+    }
+  };
+  
+  const handleConditionToggle = (condition: string) => {
+    setSelectedConditions(prev => ({
+      ...prev,
+      [condition]: !prev[condition]
+    }));
+  };
+  
   return (
     <AppLayout>
       <div className="md:pl-56 pb-20 md:pb-0">
         <div className="container mx-auto px-4 py-6">
           <h1 className="text-2xl font-bold mb-6">Mon Profil</h1>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Profile info card */}
-            <Card className="md:col-span-2">
-              <CardHeader className="bg-medifinder-light flex flex-row items-center justify-between pb-4">
-                <h2 className="text-xl font-bold">Information Personnelles</h2>
-                {isEditing ? (
-                  <div className="flex gap-2">
-                    <Button variant="ghost" onClick={() => setIsEditing(false)}>Annuler</Button>
-                    <Button className="bg-medifinder-primary hover:bg-medifinder-accent" onClick={handleSave}>Enregistrer</Button>
-                  </div>
-                ) : (
-                  <Button variant="outline" onClick={() => setIsEditing(true)}>Modifier</Button>
-                )}
-              </CardHeader>
-              <CardContent className="pt-6">
-                <div className="flex flex-col md:flex-row gap-6 mb-8">
-                  <div className="flex flex-col items-center">
-                    <Avatar className="w-24 h-24">
-                      <AvatarImage src="/placeholder.svg" alt={userData.name} />
-                      <AvatarFallback className="bg-medifinder-primary text-white text-2xl">
-                        {userData.name.split(' ').map(name => name[0]).join('')}
-                      </AvatarFallback>
-                    </Avatar>
-                    {isEditing && (
-                      <Button variant="link" size="sm" className="mt-2 text-medifinder-primary">
-                        Changer la photo
+          
+          <Tabs defaultValue="profile">
+            <TabsList className="mb-4">
+              <TabsTrigger value="profile">Profil</TabsTrigger>
+              <TabsTrigger value="medical">Historique Médical</TabsTrigger>
+              <TabsTrigger value="orders">Commandes</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="profile">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="name">Nom complet</Label>
+                      <div className="flex mt-1">
+                        <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50">
+                          <User className="h-4 w-4 text-gray-400" />
+                        </span>
+                        <Input
+                          id="name"
+                          placeholder="Votre nom"
+                          value={name}
+                          onChange={(e) => handleProfileUpdate('name', e.target.value)}
+                          className="rounded-l-none"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="email">Email</Label>
+                      <div className="flex mt-1">
+                        <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50">
+                          <Mail className="h-4 w-4 text-gray-400" />
+                        </span>
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="votre@email.com"
+                          value={email}
+                          onChange={(e) => handleProfileUpdate('email', e.target.value)}
+                          className="rounded-l-none"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="phone">Téléphone</Label>
+                      <div className="flex mt-1">
+                        <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50">
+                          <Phone className="h-4 w-4 text-gray-400" />
+                        </span>
+                        <Input
+                          id="phone"
+                          placeholder="+221 XX XXX XX XX"
+                          value={phone}
+                          onChange={(e) => handleProfileUpdate('phone', e.target.value)}
+                          className="rounded-l-none"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="pt-2">
+                      <h3 className="font-medium mb-2 flex items-center">
+                        <MapPin className="h-4 w-4 mr-1" />
+                        Adresse
+                      </h3>
+                      <div className="grid grid-cols-1 gap-4">
+                        <div>
+                          <Label htmlFor="street">Rue</Label>
+                          <Input
+                            id="street"
+                            placeholder="Rue des Flamboyants"
+                            value={street}
+                            onChange={(e) => handleProfileUpdate('street', e.target.value)}
+                          />
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="city">Ville</Label>
+                            <Input
+                              id="city"
+                              placeholder="Dakar"
+                              value={city}
+                              onChange={(e) => handleProfileUpdate('city', e.target.value)}
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="postalCode">Code postal</Label>
+                            <Input
+                              id="postalCode"
+                              placeholder="10000"
+                              value={postalCode}
+                              onChange={(e) => handleProfileUpdate('postalCode', e.target.value)}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="pt-4">
+                      <Button onClick={handleSaveProfile} className="bg-medifinder-primary hover:bg-medifinder-accent">
+                        <Save className="h-4 w-4 mr-2" />
+                        Enregistrer les modifications
                       </Button>
-                    )}
+                    </div>
                   </div>
-
-                  <div className="flex-1 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="name">Nom complet</Label>
-                        {isEditing ? (
-                          <Input 
-                            id="name" 
-                            value={userData.name} 
-                            onChange={(e) => setUserData({...userData, name: e.target.value})}
-                          />
-                        ) : (
-                          <div className="flex items-center">
-                            <User className="h-4 w-4 mr-2 text-medifinder-primary" />
-                            <span>{userData.name}</span>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="medical">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg font-medium mb-3">Conditions médicales</h3>
+                      <div className="grid grid-cols-2 gap-2">
+                        {Object.entries(selectedConditions).map(([condition, selected]) => (
+                          <div 
+                            key={condition}
+                            className={`border rounded-md p-3 cursor-pointer ${
+                              selected ? 'border-medifinder-primary bg-medifinder-light' : 'border-gray-200'
+                            }`}
+                            onClick={() => handleConditionToggle(condition)}
+                          >
+                            <div className="flex justify-between items-center">
+                              <span className="capitalize">{condition}</span>
+                              {selected && (
+                                <div className="bg-medifinder-primary rounded-full h-4 w-4 flex items-center justify-center">
+                                  <X className="h-3 w-3 text-white" />
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        )}
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        {isEditing ? (
-                          <Input 
-                            id="email" 
-                            type="email" 
-                            value={userData.email} 
-                            onChange={(e) => setUserData({...userData, email: e.target.value})}
-                          />
-                        ) : (
-                          <div className="flex items-center">
-                            <Mail className="h-4 w-4 mr-2 text-medifinder-primary" />
-                            <span>{userData.email}</span>
-                          </div>
-                        )}
+                        ))}
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="phone">Téléphone</Label>
-                        {isEditing ? (
-                          <Input 
-                            id="phone" 
-                            value={userData.phone || ''} 
-                            onChange={(e) => setUserData({...userData, phone: e.target.value})}
-                          />
-                        ) : (
-                          <div className="flex items-center">
-                            <Phone className="h-4 w-4 mr-2 text-medifinder-primary" />
-                            <span>{userData.phone || 'Non renseigné'}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="address">Adresse</Label>
-                        {isEditing ? (
-                          <Input 
-                            id="address" 
-                            value={userData.address?.street || ''} 
-                            onChange={(e) => setUserData({
-                              ...userData, 
-                              address: {
-                                ...(userData.address || {}),
-                                street: e.target.value
-                              }
-                            })}
-                          />
-                        ) : (
-                          <div className="flex items-center">
-                            <MapPin className="h-4 w-4 mr-2 text-medifinder-primary" />
-                            <span>{userData.address ? `${userData.address.street}, ${userData.address.city}` : 'Non renseignée'}</span>
-                          </div>
-                        )}
+                    
+                    <Separator />
+                    
+                    <div>
+                      <h3 className="text-lg font-medium mb-3">Date de dernière consultation</h3>
+                      <div>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !date && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {date ? format(date, "PPP", { locale: fr }) : "Sélectionner une date"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0">
+                            <Calendar
+                              mode="single"
+                              selected={date}
+                              onSelect={setDate}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
                       </div>
                     </div>
-
-                    {isEditing && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="city">Ville</Label>
-                          <Input 
-                            id="city" 
-                            value={userData.address?.city || ''} 
-                            onChange={(e) => setUserData({
-                              ...userData, 
-                              address: {
-                                ...(userData.address || {}),
-                                city: e.target.value
-                              }
-                            })}
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label htmlFor="postalCode">Code postal</Label>
-                          <Input 
-                            id="postalCode" 
-                            value={userData.address?.postalCode || ''} 
-                            onChange={(e) => setUserData({
-                              ...userData, 
-                              address: {
-                                ...(userData.address || {}),
-                                postalCode: e.target.value
-                              }
-                            })}
-                          />
-                        </div>
-                      </div>
-                    )}
+                    
+                    <div className="pt-2">
+                      <Button 
+                        onClick={handleAddMedicalHistory}
+                        className="bg-medifinder-primary hover:bg-medifinder-accent"
+                      >
+                        Enregistrer l'historique médical
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Quick actions */}
-            <Card>
-              <CardHeader className="bg-medifinder-light">
-                <h2 className="text-xl font-bold">Actions rapides</h2>
-              </CardHeader>
-              <CardContent className="pt-6 space-y-4">
-                <Button variant="outline" className="w-full justify-start">
-                  <FileText className="mr-2 h-4 w-4" />
-                  Mes ordonnances
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <Clock className="mr-2 h-4 w-4" />
-                  Historique des commandes
-                </Button>
-                <Button variant="outline" className="w-full justify-start text-red-500 hover:text-red-600 hover:bg-red-50">
-                  Se déconnecter
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="orders">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">Aucune commande récente</p>
+                    <Button 
+                      className="mt-4 bg-medifinder-primary hover:bg-medifinder-accent"
+                      onClick={() => window.location.href = "/medicines"}
+                    >
+                      Parcourir les médicaments
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </AppLayout>
