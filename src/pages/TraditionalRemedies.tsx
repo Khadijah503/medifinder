@@ -6,26 +6,47 @@ import { TraditionalRemedy } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, Leaf, BookOpen } from "lucide-react";
+import { Search, Filter, Leaf, BookOpen, HeadacheFill } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+// Extraire toutes les conditions uniques (types de maux)
+const allConditions = Array.from(
+  new Set(
+    traditionalRemedies.flatMap(remedy => remedy.conditions)
+  )
+).sort();
 
 const TraditionalRemedies = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRemedy, setSelectedRemedy] = useState<TraditionalRemedy | null>(null);
   const [filteredRemedies, setFilteredRemedies] = useState(traditionalRemedies);
+  const [selectedCondition, setSelectedCondition] = useState("all");
   
   useEffect(() => {
-    setFilteredRemedies(
-      traditionalRemedies.filter(remedy => 
+    let filtered = traditionalRemedies;
+    
+    // Filtrer par terme de recherche
+    if (searchTerm) {
+      filtered = filtered.filter(remedy => 
         remedy.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         remedy.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
         remedy.conditions.some(condition => 
           condition.toLowerCase().includes(searchTerm.toLowerCase())
         )
-      )
-    );
-  }, [searchTerm]);
+      );
+    }
+    
+    // Filtrer par condition (type de maux)
+    if (selectedCondition !== "all") {
+      filtered = filtered.filter(remedy =>
+        remedy.conditions.includes(selectedCondition)
+      );
+    }
+    
+    setFilteredRemedies(filtered);
+  }, [searchTerm, selectedCondition]);
 
   return (
     <AppLayout>
@@ -50,6 +71,28 @@ const TraditionalRemedies = () => {
               Filtrer
             </Button>
           </div>
+
+          {/* Tabs for conditions (types de maux) */}
+          {!selectedRemedy && (
+            <Tabs defaultValue="all" value={selectedCondition} onValueChange={setSelectedCondition} className="mb-6">
+              <div className="overflow-x-auto">
+                <TabsList className="inline-flex h-auto p-1 w-auto">
+                  <TabsTrigger value="all" className="px-3 py-1.5 text-sm">
+                    Tous les remèdes
+                  </TabsTrigger>
+                  {allConditions.map(condition => (
+                    <TabsTrigger 
+                      key={condition} 
+                      value={condition} 
+                      className="px-3 py-1.5 text-sm whitespace-nowrap"
+                    >
+                      {condition}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
+            </Tabs>
+          )}
 
           {selectedRemedy ? (
             <div className="bg-white shadow rounded-lg overflow-hidden mb-6">
@@ -162,14 +205,14 @@ const TraditionalRemedies = () => {
                     <p className="text-sm text-gray-500 mb-2">{remedy.category}</p>
                     
                     <div className="flex flex-wrap gap-1 mb-3">
-                      {remedy.conditions.slice(0, 2).map((condition, index) => (
+                      {remedy.conditions.slice(0, 3).map((condition, index) => (
                         <Badge key={index} variant="outline" className="text-xs bg-medifinder-light">
                           {condition}
                         </Badge>
                       ))}
-                      {remedy.conditions.length > 2 && (
+                      {remedy.conditions.length > 3 && (
                         <Badge variant="outline" className="text-xs bg-gray-100">
-                          +{remedy.conditions.length - 2}
+                          +{remedy.conditions.length - 3}
                         </Badge>
                       )}
                     </div>

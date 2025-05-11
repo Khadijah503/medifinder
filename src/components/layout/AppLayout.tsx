@@ -1,16 +1,17 @@
 
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Menu, Map, Pill, Flower, MessageCircle, User } from "lucide-react";
+import { Search, Menu, Home, Pill, Flower, MessageCircle, User, Bell, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ChatBot from "../chatbot/ChatBot";
 
 interface AppLayoutProps {
   children: React.ReactNode;
+  hideSearch?: boolean;
 }
 
-const AppLayout = ({ children }: AppLayoutProps) => {
+const AppLayout = ({ children, hideSearch = false }: AppLayoutProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -34,26 +35,35 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             </Link>
           </div>
 
-          {/* Search bar */}
-          <div className="flex-1 max-w-md mx-4">
-            <div className="relative">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
-              <Input 
-                type="text" 
-                placeholder="Rechercher un médicament..."
-                className="pl-8 pr-4 py-1 w-full"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+          {/* Search bar - show only if not hidden */}
+          {!hideSearch && (
+            <div className="flex-1 max-w-md mx-4">
+              <div className="relative">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
+                <Input 
+                  type="text" 
+                  placeholder="Rechercher un médicament..."
+                  className="pl-8 pr-4 py-1 w-full"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* User profile */}
-          <Link to="/profile" className="ml-2">
-            <Button variant="ghost" size="icon" className="rounded-full">
-              <User className="h-6 w-6" />
-            </Button>
-          </Link>
+          {/* Notifications & User profile */}
+          <div className="flex items-center">
+            <Link to="/notifications" className="mr-2">
+              <Button variant="ghost" size="icon" className="rounded-full">
+                <Bell className="h-6 w-6" />
+              </Button>
+            </Link>
+            <Link to="/profile" className="ml-1">
+              <Button variant="ghost" size="icon" className="rounded-full">
+                <User className="h-6 w-6" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -78,8 +88,8 @@ const AppLayout = ({ children }: AppLayoutProps) => {
                   className="flex items-center p-2 hover:bg-gray-100 rounded-md"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  <Map className="mr-3 h-5 w-5 text-medifinder-primary" />
-                  <span>Carte</span>
+                  <Home className="mr-3 h-5 w-5 text-medifinder-primary" />
+                  <span>Accueil</span>
                 </Link>
               </li>
               <li>
@@ -100,6 +110,26 @@ const AppLayout = ({ children }: AppLayoutProps) => {
                 >
                   <Flower className="mr-3 h-5 w-5 text-medifinder-primary" />
                   <span>Remèdes Traditionnels</span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/treatments" 
+                  className="flex items-center p-2 hover:bg-gray-100 rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <Calendar className="mr-3 h-5 w-5 text-medifinder-primary" />
+                  <span>Mes Traitements</span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/notifications" 
+                  className="flex items-center p-2 hover:bg-gray-100 rounded-md"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <Bell className="mr-3 h-5 w-5 text-medifinder-primary" />
+                  <span>Notifications</span>
                 </Link>
               </li>
               <li>
@@ -126,8 +156,8 @@ const AppLayout = ({ children }: AppLayoutProps) => {
       <nav className="fixed bottom-0 left-0 right-0 bg-white shadow-[0_-1px_3px_rgba(0,0,0,0.1)] md:hidden z-20">
         <div className="flex justify-around items-center h-16">
           <Link to="/" className="flex flex-col items-center justify-center w-full h-full">
-            <Map className="h-6 w-6 text-medifinder-primary" />
-            <span className="text-xs mt-1">Carte</span>
+            <Home className="h-6 w-6 text-medifinder-primary" />
+            <span className="text-xs mt-1">Accueil</span>
           </Link>
           <Link to="/medicines" className="flex flex-col items-center justify-center w-full h-full">
             <Pill className="h-6 w-6 text-medifinder-primary" />
@@ -136,6 +166,10 @@ const AppLayout = ({ children }: AppLayoutProps) => {
           <Link to="/traditional" className="flex flex-col items-center justify-center w-full h-full">
             <Flower className="h-6 w-6 text-medifinder-primary" />
             <span className="text-xs mt-1">Traditionnels</span>
+          </Link>
+          <Link to="/treatments" className="flex flex-col items-center justify-center w-full h-full">
+            <Calendar className="h-6 w-6 text-medifinder-primary" />
+            <span className="text-xs mt-1">Traitements</span>
           </Link>
         </div>
       </nav>
@@ -164,8 +198,8 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         <ul className="space-y-6 pt-4">
           <li>
             <Link to="/" className="flex items-center p-2 hover:bg-gray-100 rounded-md">
-              <Map className="mr-3 h-5 w-5 text-medifinder-primary" />
-              <span>Carte</span>
+              <Home className="mr-3 h-5 w-5 text-medifinder-primary" />
+              <span>Accueil</span>
             </Link>
           </li>
           <li>
@@ -178,6 +212,18 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             <Link to="/traditional" className="flex items-center p-2 hover:bg-gray-100 rounded-md">
               <Flower className="mr-3 h-5 w-5 text-medifinder-primary" />
               <span>Remèdes Traditionnels</span>
+            </Link>
+          </li>
+          <li>
+            <Link to="/treatments" className="flex items-center p-2 hover:bg-gray-100 rounded-md">
+              <Calendar className="mr-3 h-5 w-5 text-medifinder-primary" />
+              <span>Mes Traitements</span>
+            </Link>
+          </li>
+          <li>
+            <Link to="/notifications" className="flex items-center p-2 hover:bg-gray-100 rounded-md">
+              <Bell className="mr-3 h-5 w-5 text-medifinder-primary" />
+              <span>Notifications</span>
             </Link>
           </li>
         </ul>
