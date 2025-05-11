@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,6 +62,15 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				medifinder: {
+					"primary": "#4FD1C5", // vert menthe médical
+					"secondary": "#4A5568", // gris foncé
+					"accent": "#38B2AC", // vert teal plus foncé
+					"light": "#E6FFFA", // vert très clair
+					"dark": "#285E61", // vert foncé
+					"warning": "#F6AD55", // orange
+					"danger": "#F56565", // rouge
 				}
 			},
 			borderRadius: {
