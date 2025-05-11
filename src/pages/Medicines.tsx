@@ -17,7 +17,7 @@ const categories = [...new Set(medicines.map(med => med.category))];
 const Medicines = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [filteredMedicines, setFilteredMedicines] = useState<Medicine[]>(medicines);
   const { toast } = useToast();
   
@@ -28,7 +28,7 @@ const Medicines = () => {
                              med.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
                              med.description.toLowerCase().includes(searchTerm.toLowerCase());
         
-        const matchesCategory = selectedCategory === "" || med.category === selectedCategory;
+        const matchesCategory = selectedCategory === "all" || med.category === selectedCategory;
         
         return matchesSearch && matchesCategory;
       })
@@ -69,7 +69,7 @@ const Medicines = () => {
                 </div>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Toutes les catégories</SelectItem>
+                <SelectItem value="all">Toutes les catégories</SelectItem>
                 {categories.map(category => (
                   <SelectItem key={category} value={category}>{category}</SelectItem>
                 ))}
