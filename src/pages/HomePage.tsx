@@ -7,7 +7,7 @@ import ChatBubble from '@/components/ChatBubble';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import GoogleStyleMap from '@/components/maps/GoogleStyleMap';
+import MapboxMap from '@/components/maps/MapboxMap';
 
 // High-quality images for medications
 const medicationImages = {
@@ -219,7 +219,7 @@ const HomePage = () => {
       <div className="px-5 -mt-5">
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           <div className="relative rounded-t-xl overflow-hidden">
-            <GoogleStyleMap
+            <MapboxMap
               pharmacies={nearbyPharmacies}
               selectedPharmacyId={selectedPharmacyId}
               onPharmacySelect={handlePharmacySelect}

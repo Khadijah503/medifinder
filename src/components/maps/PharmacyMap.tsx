@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import GoogleStyleMap from './GoogleStyleMap';
+import MapboxMap from './MapboxMap';
 
 interface Pharmacy {
     id: string;
@@ -49,7 +49,7 @@ const PharmacyMap: React.FC<PharmacyMapProps> = ({
 
     return (
         <div className="w-full rounded-lg overflow-hidden shadow-md border border-gray-200">
-            <GoogleStyleMap
+            <MapboxMap
                 pharmacies={pharmacies}
                 selectedPharmacyId={selectedPharmacyId}
                 onPharmacySelect={onPharmacySelect}
