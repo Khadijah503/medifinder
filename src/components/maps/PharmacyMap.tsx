@@ -1,17 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import MapboxMap from './MapboxMap';
-
-interface Pharmacy {
-    id: string;
-    name: string;
-    address?: string;
-    distance: string;
-    status: string;
-    closingTime: string;
-    isGuardDuty: boolean;
-    lat: number;
-    lng: number;
-}
+import { Pharmacy } from '@/types/pharmacy';
 
 interface PharmacyMapProps {
     pharmacies?: Pharmacy[];

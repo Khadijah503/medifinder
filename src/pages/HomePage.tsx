@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import MapboxMap from '@/components/maps/MapboxMap';
+import { Pharmacy } from '@/types/pharmacy';
 
 // High-quality images for medications
 const medicationImages = {
@@ -19,7 +20,7 @@ const medicationImages = {
 };
 
 // Dynamic pharmacy locations based on user location
-const getNearbyPharmacies = (userLocation = { lat: 14.693425, lng: -17.447938 }) => {
+const getNearbyPharmacies = (userLocation = { lat: 14.693425, lng: -17.447938 }): Pharmacy[] => {
   // Generate pharmacies around user location with small offsets
   return [
     {
@@ -30,7 +31,8 @@ const getNearbyPharmacies = (userLocation = { lat: 14.693425, lng: -17.447938 })
       closingTime: '20:00',
       isGuardDuty: false,
       lat: userLocation.lat + 0.002,
-      lng: userLocation.lng + 0.001
+      lng: userLocation.lng + 0.001,
+      address: '123 Rue Centrale'
     },
     {
       id: '2',
@@ -40,7 +42,8 @@ const getNearbyPharmacies = (userLocation = { lat: 14.693425, lng: -17.447938 })
       closingTime: '19:30',
       isGuardDuty: false,
       lat: userLocation.lat - 0.001,
-      lng: userLocation.lng + 0.003
+      lng: userLocation.lng + 0.003,
+      address: '45 Boulevard de la Gare'
     },
     {
       id: '3',
@@ -50,7 +53,8 @@ const getNearbyPharmacies = (userLocation = { lat: 14.693425, lng: -17.447938 })
       closingTime: '22:00',
       isGuardDuty: true,
       lat: userLocation.lat - 0.003,
-      lng: userLocation.lng - 0.002
+      lng: userLocation.lng - 0.002,
+      address: '78 Avenue Principale'
     },
   ];
 };

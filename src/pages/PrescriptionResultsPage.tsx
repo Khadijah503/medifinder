@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { MapPin, Clock, Check, X } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import GoogleStyleMap from '@/components/maps/GoogleStyleMap';
+import MapboxMap from '@/components/maps/MapboxMap';
 
 interface Pharmacy {
   id: string;
@@ -17,6 +17,8 @@ interface Pharmacy {
   hasAllMedications: boolean;
   lat: number;
   lng: number;
+  status: string;
+  isGuardDuty: boolean;
 }
 
 interface Medication {
@@ -96,7 +98,9 @@ const PrescriptionResultsPage = () => {
       address: '123 Avenue de la Liberté, Marseille',
       hasAllMedications: true,
       lat: userLocation?.lat ? userLocation.lat + 0.002 : 43.296482 + 0.002,
-      lng: userLocation?.lng ? userLocation.lng + 0.001 : 5.369780 + 0.001
+      lng: userLocation?.lng ? userLocation.lng + 0.001 : 5.369780 + 0.001,
+      status: 'Ouvert',
+      isGuardDuty: false
     },
     {
       id: '2',
@@ -106,7 +110,9 @@ const PrescriptionResultsPage = () => {
       address: '45 Rue du Commerce, Marseille',
       hasAllMedications: true,
       lat: userLocation?.lat ? userLocation.lat - 0.001 : 43.296482 - 0.001,
-      lng: userLocation?.lng ? userLocation.lng + 0.003 : 5.369780 + 0.003
+      lng: userLocation?.lng ? userLocation.lng + 0.003 : 5.369780 + 0.003,
+      status: 'Ouvert',
+      isGuardDuty: false
     },
     {
       id: '3',
@@ -116,7 +122,9 @@ const PrescriptionResultsPage = () => {
       address: '78 Boulevard Principal, Marseille',
       hasAllMedications: false,
       lat: userLocation?.lat ? userLocation.lat - 0.003 : 43.296482 - 0.003,
-      lng: userLocation?.lng ? userLocation.lng - 0.002 : 5.369780 - 0.002
+      lng: userLocation?.lng ? userLocation.lng - 0.002 : 5.369780 - 0.002,
+      status: 'De garde',
+      isGuardDuty: true
     },
     {
       id: '4',
@@ -126,7 +134,9 @@ const PrescriptionResultsPage = () => {
       address: '15 Rue des Rosiers, Marseille',
       hasAllMedications: true,
       lat: userLocation?.lat ? userLocation.lat + 0.001 : 43.296482 + 0.001,
-      lng: userLocation?.lng ? userLocation.lng - 0.003 : 5.369780 - 0.003
+      lng: userLocation?.lng ? userLocation.lng - 0.003 : 5.369780 - 0.003,
+      status: 'Ouvert',
+      isGuardDuty: false
     },
     {
       id: '5',
@@ -136,7 +146,9 @@ const PrescriptionResultsPage = () => {
       address: '30 Boulevard Saint-Gabriel, Marseille',
       hasAllMedications: true,
       lat: userLocation?.lat ? userLocation.lat - 0.002 : 43.296482 - 0.002,
-      lng: userLocation?.lng ? userLocation.lng + 0.002 : 5.369780 + 0.002
+      lng: userLocation?.lng ? userLocation.lng + 0.002 : 5.369780 + 0.002,
+      status: 'Ouvert',
+      isGuardDuty: false
     }
   ];
 
@@ -206,7 +218,7 @@ const PrescriptionResultsPage = () => {
       <div className="flex-1 px-4 pt-16 pb-20 overflow-auto">
         {/* Real Map with pharmacies */}
         <div className="relative h-48 rounded-lg mb-4 overflow-hidden">
-          <GoogleStyleMap
+          <MapboxMap
             pharmacies={pharmacies}
             selectedPharmacyId={selectedPharmacy}
             onPharmacySelect={setSelectedPharmacy}
