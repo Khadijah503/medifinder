@@ -1,9 +1,8 @@
 
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Menu, Home, Pill, Flower, MessageCircle, User, Bell, Calendar } from "lucide-react";
+import { Menu, Home, Pill, Flower, MessageCircle, User, Bell, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import ChatBot from "../chatbot/ChatBot";
 
 interface AppLayoutProps {
@@ -11,8 +10,7 @@ interface AppLayoutProps {
   hideSearch?: boolean;
 }
 
-const AppLayout = ({ children, hideSearch = false }: AppLayoutProps) => {
-  const [searchQuery, setSearchQuery] = useState("");
+const AppLayout = ({ children }: AppLayoutProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
 
@@ -34,22 +32,6 @@ const AppLayout = ({ children, hideSearch = false }: AppLayoutProps) => {
               <span className="text-xl font-bold text-medifinder-primary">MediFinder</span>
             </Link>
           </div>
-
-          {/* Search bar - show only if not hidden */}
-          {!hideSearch && (
-            <div className="flex-1 max-w-md mx-4">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
-                <Input 
-                  type="text" 
-                  placeholder="Rechercher un médicament..."
-                  className="pl-8 pr-4 py-1 w-full"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-            </div>
-          )}
 
           {/* Notifications & User profile */}
           <div className="flex items-center">

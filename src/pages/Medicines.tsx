@@ -14,6 +14,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const categories = [...new Set(medicines.map(med => med.category))];
 
+// Images adaptées pour chaque catégorie de médicament
+const categoryImages = {
+  "Antalgique": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=300&h=200",
+  "Antibiotique": "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?auto=format&fit=crop&q=80&w=300&h=200",
+  "Anti-inflammatoire": "https://images.unsplash.com/photo-1584362917165-526a968579e8?auto=format&fit=crop&q=80&w=300&h=200", 
+  "Bronchodilatateur": "https://images.unsplash.com/photo-1631549916768-4119b4123a21?auto=format&fit=crop&q=80&w=300&h=200",
+  "Anti-acide": "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&q=80&w=300&h=200",
+};
+
 const Medicines = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
@@ -41,6 +50,14 @@ const Medicines = () => {
       description: `${medicine.name} a été ajouté à votre panier`,
       duration: 3000,
     });
+  };
+  
+  // Fonction pour obtenir la bonne image pour chaque médicament
+  const getMedicineImage = (medicine: Medicine) => {
+    if (medicine.category && categoryImages[medicine.category]) {
+      return categoryImages[medicine.category];
+    }
+    return "https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&q=80&w=300&h=200"; // Image par défaut
   };
 
   return (
@@ -81,11 +98,11 @@ const Medicines = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredMedicines.map((medicine) => (
               <Card key={medicine.id} className="overflow-hidden">
-                <div className="h-40 bg-gray-100 flex items-center justify-center">
+                <div className="h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
                   <img 
-                    src={medicine.image} 
+                    src={getMedicineImage(medicine)} 
                     alt={medicine.name}
-                    className="max-h-full max-w-full object-contain"
+                    className="w-full h-full object-cover transition-transform hover:scale-105"
                   />
                 </div>
                 <CardContent className="p-4">

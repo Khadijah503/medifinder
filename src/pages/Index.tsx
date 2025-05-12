@@ -8,6 +8,7 @@ import { pharmacies, medicines } from "@/data/mockData";
 import { Pharmacy, Medicine } from "@/types";
 import { Camera, Navigation, Clock, Phone, Search } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import GoogleMap from "@/components/maps/GoogleMap";
 
 const Index: React.FC = () => {
   const navigate = useNavigate();
@@ -27,6 +28,13 @@ const Index: React.FC = () => {
       setSearchResults([]);
     }
   }, [searchTerm]);
+
+  const handleMarkerClick = (pharmacyId: string) => {
+    const pharmacy = pharmacies.find(p => p.id === pharmacyId);
+    if (pharmacy) {
+      setSelectedPharmacy(pharmacy);
+    }
+  };
 
   return (
     <AppLayout hideSearch={true}>
@@ -80,34 +88,12 @@ const Index: React.FC = () => {
           </div>
         </div>
 
-        {/* Map for Dakar (Google Maps placeholder) */}
-        <div className="relative bg-gray-100 w-full h-[calc(100vh-14rem)] md:h-[calc(100vh-8rem)]">
-          <div className="h-full w-full bg-gray-200 flex items-center justify-center">
-            <div className="text-gray-500">
-              Carte interactive des pharmacies à Dakar
-              {/* En production, intégrer ici Google Maps avec la position de Dakar */}
-            </div>
-
-            {/* Pharmacy markers */}
-            {pharmacies.map((pharmacy) => (
-              <div
-                key={pharmacy.id}
-                className={`absolute top-1/4 left-1/3 transform -translate-x-1/2 -translate-y-1/2 cursor-pointer
-                  ${pharmacy.id === "ph2" ? "top-1/3 left-1/2" : ""}
-                  ${pharmacy.id === "ph3" ? "top-1/2 left-2/3" : ""}`}
-                style={{
-                  marginLeft: pharmacy.id === "ph1" ? "-50px" : pharmacy.id === "ph3" ? "50px" : "0"
-                }}
-                onClick={() => setSelectedPharmacy(pharmacy)}
-              >
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white
-                  ${pharmacy.isOpen ? (pharmacy.isGuard ? "bg-medifinder-warning" : "bg-medifinder-primary") : "bg-gray-400"}`}>
-                  <span className="text-xs font-bold">P</span>
-                </div>
-                <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-gray-800 rotate-45"></div>
-              </div>
-            ))}
-          </div>
+        {/* Google Maps pour Dakar */}
+        <div className="relative w-full h-[calc(100vh-14rem)] md:h-[calc(100vh-8rem)]">
+          <GoogleMap 
+            pharmacies={pharmacies} 
+            onMarkerClick={handleMarkerClick} 
+          />
 
           {/* Pharmacy details panel */}
           {selectedPharmacy && (
@@ -178,11 +164,13 @@ const Index: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {medicines.slice(0, 4).map(medicine => (
               <Card key={medicine.id} className="cursor-pointer" onClick={() => navigate(`/medicine/${medicine.id}`)}>
-                <div className="h-24 bg-gray-100 flex items-center justify-center">
+                <div className="h-24 bg-gray-100 flex items-center justify-center overflow-hidden">
                   <img 
-                    src={medicine.image} 
+                    src={medicine.category && categoryImages[medicine.category] 
+                      ? categoryImages[medicine.category] 
+                      : "https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&q=80&w=300&h=200"}
                     alt={medicine.name}
-                    className="max-h-20 max-w-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <CardContent className="p-3">
@@ -206,6 +194,15 @@ const Index: React.FC = () => {
       </div>
     </AppLayout>
   );
+};
+
+// Objet pour les images de médicaments par catégorie
+const categoryImages = {
+  "Antalgique": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=300&h=200",
+  "Antibiotique": "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?auto=format&fit=crop&q=80&w=300&h=200",
+  "Anti-inflammatoire": "https://images.unsplash.com/photo-1584362917165-526a968579e8?auto=format&fit=crop&q=80&w=300&h=200", 
+  "Bronchodilatateur": "https://images.unsplash.com/photo-1631549916768-4119b4123a21?auto=format&fit=crop&q=80&w=300&h=200",
+  "Anti-acide": "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&q=80&w=300&h=200",
 };
 
 export default Index;
