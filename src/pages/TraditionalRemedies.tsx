@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import AppLayout from "@/components/layout/AppLayout";
 import { traditionalRemedies } from "@/data/mockData";
@@ -6,7 +5,7 @@ import { TraditionalRemedy } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, Leaf, BookOpen, Headache, Thermometer, Cough, Lungs, Stomach, Sun, Droplet, Bandage } from "lucide-react";
+import { Search, Filter, Leaf, BookOpen, Thermometer, Sun, Droplet, Bandage, Brain, LucideIcon, Pill, Stethoscope, LucideHeartPulse } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,9 +22,9 @@ const categoryGroups = {
 // Map icons to categories
 const categoryIcons = {
   "Problèmes cutanés": <Droplet className="h-5 w-5 text-blue-500" />,
-  "Troubles digestifs": <Stomach className="h-5 w-5 text-green-500" />,
-  "Affections respiratoires": <Lungs className="h-5 w-5 text-purple-500" />,
-  "Inflammations et douleurs": <Headache className="h-5 w-5 text-orange-500" />,
+  "Troubles digestifs": <Pill className="h-5 w-5 text-green-500" />,
+  "Affections respiratoires": <Stethoscope className="h-5 w-5 text-purple-500" />,
+  "Inflammations et douleurs": <Brain className="h-5 w-5 text-orange-500" />,
   "Brûlures et plaies": <Bandage className="h-5 w-5 text-red-500" />
 };
 
@@ -35,11 +34,11 @@ const conditionIcons = {
   "Coups de soleil": <Sun className="h-4 w-4 text-orange-400" />,
   "Irritations cutanées": <Droplet className="h-4 w-4 text-pink-400" />,
   "Plaies": <Bandage className="h-4 w-4 text-red-400" />,
-  "Maux de tête": <Headache className="h-4 w-4 text-purple-400" />,
+  "Maux de tête": <Brain className="h-4 w-4 text-purple-400" />,
   "Fièvre": <Thermometer className="h-4 w-4 text-red-400" />,
-  "Toux": <Cough className="h-4 w-4 text-blue-500" />,
-  "Rhume": <Lungs className="h-4 w-4 text-blue-400" />,
-  "Troubles digestifs": <Stomach className="h-4 w-4 text-green-400" />
+  "Toux": <Stethoscope className="h-4 w-4 text-blue-500" />,
+  "Rhume": <Stethoscope className="h-4 w-4 text-blue-400" />,
+  "Troubles digestifs": <Pill className="h-4 w-4 text-green-400" />
 };
 
 // Extract all unique conditions
