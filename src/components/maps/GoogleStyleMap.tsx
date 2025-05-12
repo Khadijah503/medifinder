@@ -1,26 +1,14 @@
-
 import React, { useRef, useEffect, useState } from 'react';
 import { MapPin, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { Pharmacy } from '@/types/pharmacy';
 
 // This is a component-level token. In production, this should be stored securely
 // and retrieved via environment variables or a backend service
 mapboxgl.accessToken = 'pk.eyJ1IjoibW91aGFjaXNzZSIsImEiOiJjbWFrdWV6eHUwMmFpMmlzZG1zbWllY3l1In0.DYeYwu-TZO0ao8ODrEPOLw';
-
-interface Pharmacy {
-  id: string;
-  name: string;
-  address?: string;
-  distance: string;
-  status: string;
-  closingTime: string;
-  isGuardDuty: boolean;
-  lat: number;
-  lng: number;
-}
 
 interface GoogleStyleMapProps {
   pharmacies?: Pharmacy[];

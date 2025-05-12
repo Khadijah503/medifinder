@@ -7,17 +7,7 @@ import { MapPin, Clock, Check, X } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import GoogleStyleMap from '@/components/maps/GoogleStyleMap';
-
-interface Pharmacy {
-  id: string;
-  name: string;
-  distance: string;
-  closingTime: string;
-  address: string;
-  hasAllMedications: boolean;
-  lat: number;
-  lng: number;
-}
+import { Pharmacy } from '@/types/pharmacy';
 
 interface Medication {
   id: string;
@@ -95,6 +85,8 @@ const PrescriptionResultsPage = () => {
       closingTime: '20:00',
       address: '123 Avenue de la Liberté, Marseille',
       hasAllMedications: true,
+      status: 'Ouvert',
+      isGuardDuty: true,
       lat: userLocation?.lat ? userLocation.lat + 0.002 : 43.296482 + 0.002,
       lng: userLocation?.lng ? userLocation.lng + 0.001 : 5.369780 + 0.001
     },
@@ -105,6 +97,8 @@ const PrescriptionResultsPage = () => {
       closingTime: '19:30',
       address: '45 Rue du Commerce, Marseille',
       hasAllMedications: true,
+      status: 'Ouvert',
+      isGuardDuty: false,
       lat: userLocation?.lat ? userLocation.lat - 0.001 : 43.296482 - 0.001,
       lng: userLocation?.lng ? userLocation.lng + 0.003 : 5.369780 + 0.003
     },
@@ -115,6 +109,8 @@ const PrescriptionResultsPage = () => {
       closingTime: '22:00',
       address: '78 Boulevard Principal, Marseille',
       hasAllMedications: false,
+      status: 'Ouvert',
+      isGuardDuty: false,
       lat: userLocation?.lat ? userLocation.lat - 0.003 : 43.296482 - 0.003,
       lng: userLocation?.lng ? userLocation.lng - 0.002 : 5.369780 - 0.002
     },
@@ -125,6 +121,8 @@ const PrescriptionResultsPage = () => {
       closingTime: '21:00',
       address: '15 Rue des Rosiers, Marseille',
       hasAllMedications: true,
+      status: 'Ouvert',
+      isGuardDuty: false,
       lat: userLocation?.lat ? userLocation.lat + 0.001 : 43.296482 + 0.001,
       lng: userLocation?.lng ? userLocation.lng - 0.003 : 5.369780 - 0.003
     },
@@ -135,6 +133,8 @@ const PrescriptionResultsPage = () => {
       closingTime: '20:30',
       address: '30 Boulevard Saint-Gabriel, Marseille',
       hasAllMedications: true,
+      status: 'Fermé',
+      isGuardDuty: false,
       lat: userLocation?.lat ? userLocation.lat - 0.002 : 43.296482 - 0.002,
       lng: userLocation?.lng ? userLocation.lng + 0.002 : 5.369780 + 0.002
     }

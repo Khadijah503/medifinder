@@ -1,17 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import GoogleStyleMap from './GoogleStyleMap';
-
-interface Pharmacy {
-    id: string;
-    name: string;
-    address?: string;
-    distance: string;
-    status: string;
-    closingTime: string;
-    isGuardDuty: boolean;
-    lat: number;
-    lng: number;
-}
+import { Pharmacy } from '@/types/pharmacy';
 
 interface PharmacyMapProps {
     pharmacies?: Pharmacy[];
@@ -21,11 +11,11 @@ interface PharmacyMapProps {
 }
 
 const PharmacyMap: React.FC<PharmacyMapProps> = ({
-                                                     pharmacies = [],
-                                                     selectedPharmacyId = null,
-                                                     onPharmacySelect = () => {},
-                                                     initialCenter = null
-                                                 }) => {
+    pharmacies = [],
+    selectedPharmacyId = null,
+    onPharmacySelect = () => {},
+    initialCenter = null
+}) => {
     const [mapHeight, setMapHeight] = useState("264px");
 
     useEffect(() => {
