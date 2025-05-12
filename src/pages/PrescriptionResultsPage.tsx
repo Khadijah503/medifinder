@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { MapPin, Clock, Check, X } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import MapboxMap from '@/components/maps/MapboxMap';
+import GoogleStyleMap from '@/components/maps/GoogleStyleMap';
 
 interface Pharmacy {
   id: string;
@@ -206,7 +206,7 @@ const PrescriptionResultsPage = () => {
       <div className="flex-1 px-4 pt-16 pb-20 overflow-auto">
         {/* Real Map with pharmacies */}
         <div className="relative h-48 rounded-lg mb-4 overflow-hidden">
-          <MapboxMap
+          <GoogleStyleMap
             pharmacies={pharmacies}
             selectedPharmacyId={selectedPharmacy}
             onPharmacySelect={setSelectedPharmacy}
