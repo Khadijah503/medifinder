@@ -1,8 +1,7 @@
 
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import MedifinderLogo from "@/components/MedifinderLogo";
 
 const NotFound = () => {
   const location = useLocation();
@@ -16,16 +15,15 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+      <MedifinderLogo className="mb-6" />
       <div className="text-center">
-        <h1 className="text-6xl font-bold mb-4 text-medifinder-primary">404</h1>
-        <p className="text-2xl text-gray-700 mb-6">Oups! Page introuvable</p>
-        <p className="text-gray-500 max-w-md mx-auto mb-8">
-          La page que vous recherchez n'existe pas ou a été déplacée.
+        <h1 className="text-4xl font-bold mb-4 text-medifinder-dark">404</h1>
+        <p className="text-xl text-gray-600 mb-6">Oops! Page not found</p>
+        <p className="text-sm text-gray-500 mb-8">
+          We can't seem to find the page you're looking for.
         </p>
-        <Link to="/">
-          <Button className="bg-medifinder-primary hover:bg-medifinder-accent">
-            Retourner à l'accueil
-          </Button>
+        <Link to="/" className="medifinder-btn inline-block">
+          Return to Home
         </Link>
       </div>
     </div>

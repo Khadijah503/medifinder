@@ -40,3 +40,23 @@
 .read-the-docs {
   color: #888;
 }
+/* Styles pour le marqueur utilisateur */
+.user-marker {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Styles pour les marqueurs de pharmacie */
+.pharmacy-marker {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pharmacy-marker:hover {
+  transform: scale(1.1);
+}

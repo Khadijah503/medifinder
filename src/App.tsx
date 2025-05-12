@@ -3,16 +3,35 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import Medicines from "./pages/Medicines";
-import MedicineDetail from "./pages/MedicineDetail";
-import TraditionalRemedies from "./pages/TraditionalRemedies";
-import Profile from "./pages/Profile";
-import NotFound from "./pages/NotFound";
-import Cart from "./pages/Cart";
-import Treatments from "./pages/Treatments";
-import Notifications from "./pages/Notifications";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { 
+  HomePage, 
+  OnboardingPage, 
+  LoginPage,
+  SignupPage,
+  ProductDetailPage,
+  MedicationTrackerPage,
+  ChatPage,
+  SubscriptionPage,
+  NotFound,
+  FavoritesPage,
+  HealthTipsPage,
+  SearchPage,
+  ScanPage,
+  ProfilePage,
+  PrescriptionsPage,
+  CartPage
+} from "./pages";
+
+// Import placeholder components for new routes
+import { AboutPage } from "./pages/AboutPage";
+import { FaqPage } from "./pages/FaqPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import HealthTipDetailPage from "./pages/HealthTipDetailPage";
+import PrescriptionResultsPage from "./pages/PrescriptionResultsPage";
+import PharmaciesPage from "./pages/PharmaciesPage";
+import NotificationsPage from "./pages/NotificationsPage";
+import ProfileEditPage from "./pages/ProfileEditPage";
 
 const queryClient = new QueryClient();
 
@@ -23,15 +42,33 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/medicines" element={<Medicines />} />
-          <Route path="/medicine/:id" element={<MedicineDetail />} />
-          <Route path="/traditional" element={<TraditionalRemedies />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/treatments" element={<Treatments />} />
-          <Route path="/notifications" element={<Notifications />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/product/:id" element={<ProductDetailPage />} />
+          <Route path="/medication-tracker" element={<MedicationTrackerPage />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/subscription" element={<SubscriptionPage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/health-tips" element={<HealthTipsPage />} />
+          <Route path="/health-tips/:id" element={<HealthTipDetailPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/scan" element={<ScanPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile/edit" element={<ProfileEditPage />} />
+          <Route path="/prescriptions" element={<PrescriptionsPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/prescription-results" element={<PrescriptionResultsPage />} />
+          <Route path="/pharmacies" element={<PharmaciesPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          
+          {/* Routes */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/payment-methods" element={<ProfilePage />} />
+          
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
