@@ -23,6 +23,10 @@ import {
   CartPage
 } from "./pages";
 
+// Import traditional medicine pages
+import TraditionalMedicinePage from "./pages/TraditionalMedicinePage";
+import TraditionalRemedyDetailPage from "./pages/TraditionalRemedyDetailPage";
+
 // Import placeholder components for new routes
 import { AboutPage } from "./pages/AboutPage";
 import { FaqPage } from "./pages/FaqPage";
@@ -62,6 +66,10 @@ const App = () => (
           <Route path="/prescription-results" element={<PrescriptionResultsPage />} />
           <Route path="/pharmacies" element={<PharmaciesPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          
+          {/* Traditional Medicine Routes */}
+          <Route path="/traditional-medicine" element={<TraditionalMedicinePage />} />
+          <Route path="/traditional-medicine/:id" element={<TraditionalRemedyDetailPage />} />
           
           {/* Routes */}
           <Route path="/about" element={<AboutPage />} />

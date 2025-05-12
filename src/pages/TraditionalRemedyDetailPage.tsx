@@ -1,9 +1,5 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import HeaderBar from '@/components/HeaderBar';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
   Leaf, 
   Droplet,
@@ -12,8 +8,22 @@ import {
   CupSoda,
   AlertCircle,
   Clock,
-  Utensils
+  Utensils,
+  ChevronRight,
+  ArrowLeft,
+  Share2,
+  Bookmark,
+  Star,
+  Check,
+  Info
 } from 'lucide-react';
+import Layout from '@/components/Layout';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Separator } from '@/components/ui/separator';
 
 // Mêmes types et données que dans la page principale
 interface TraditionalRemedy {
@@ -105,8 +115,29 @@ const traditionalRemedies: TraditionalRemedy[] = [
     image: 'https://images.unsplash.com/photo-1582735689369-4fe89db7114c?q=80&w=800&auto=format&fit=crop',
     categories: ['Digestif', 'Anti-douleur'],
     ailments: ['Ballonnements', 'Maux de tête', 'Mauvaise haleine']
+  },
+  {
+    id: '8',
+    name: 'Aloe Vera',
+    description: 'Gel frais extrait des feuilles d\'aloe vera',
+    benefits: ['Hydratant', 'Cicatrisant', 'Anti-inflammatoire', 'Apaisant'],
+    preparation: 'Extraire le gel d\'une feuille d\'aloe vera fraîche et l\'appliquer directement sur la peau',
+    usage: 'Appliquer sur les zones touchées 2-3 fois par jour pour les problèmes de peau, brûlures ou irritations',
+    image: 'https://images.unsplash.com/photo-1596046416175-09a660513f78?q=80&w=800&auto=format&fit=crop',
+    categories: ['Soins de la peau', 'Anti-inflammatoire'],
+    ailments: ['Brûlures légères', 'Acné', 'Eczéma', 'Psoriasis', 'Coups de soleil']
   }
 ];
+
+// Suggestions basées sur les catégories communes
+const getSimilarRemedies = (currentRemedy: TraditionalRemedy, limit = 3) => {
+  return traditionalRemedies
+    .filter(remedy => 
+      remedy.id !== currentRemedy.id && 
+      remedy.categories.some(cat => currentRemedy.categories.includes(cat))
+    )
+    .slice(0, limit);
+};
 
 const TraditionalRemedyDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -117,132 +148,224 @@ const TraditionalRemedyDetailPage = () => {
   
   if (!remedy) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center">
-        <AlertCircle className="w-16 h-16 text-red-500 mb-4" />
-        <h2 className="text-xl font-bold mb-2">Remède non trouvé</h2>
-        <p className="text-gray-600 mb-4">Le remède que vous cherchez n'existe pas</p>
-        <button 
-          onClick={() => navigate('/traditional-medicine')}
-          className="px-4 py-2 bg-green-600 text-white rounded-md"
-        >
-          Retour aux remèdes
-        </button>
-      </div>
+      <Layout>
+        <div className="min-h-screen flex flex-col items-center justify-center">
+          <AlertCircle className="w-16 h-16 text-red-500 mb-4" />
+          <h2 className="text-xl font-bold mb-2">Remède non trouvé</h2>
+          <p className="text-gray-600 mb-4">Le remède que vous cherchez n'existe pas</p>
+          <Button 
+            onClick={() => navigate('/traditional-medicine')}
+            className="px-4 py-2 bg-medifinder-primary text-white rounded-md"
+          >
+            Retour aux remèdes
+          </Button>
+        </div>
+      </Layout>
     );
   }
   
+  const similarRemedies = getSimilarRemedies(remedy);
+  
   return (
-    <div className="pb-24">
-      <HeaderBar 
-        showBackButton={true} 
-        title={remedy.name} 
-        showAvatar={true}
-      />
-      
-      {/* Image principale */}
-      <div className="h-64 w-full relative">
-        <img 
-          src={remedy.image} 
-          alt={remedy.name} 
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/70 to-transparent">
-          <div className="flex gap-2 mb-2">
-            {remedy.categories.map(category => (
-              <Badge key={category} className="bg-green-600 text-white">
-                {category}
-              </Badge>
-            ))}
-          </div>
-          <h1 className="text-2xl font-bold text-white">{remedy.name}</h1>
-        </div>
-      </div>
-      
-      {/* Description */}
-      <div className="p-4">
-        <p className="text-gray-700 mb-6">{remedy.description}</p>
-        
-        {/* Onglets d'informations */}
-        <Tabs defaultValue="benefits" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-4">
-            <TabsTrigger value="benefits">Bienfaits</TabsTrigger>
-            <TabsTrigger value="preparation">Préparation</TabsTrigger>
-            <TabsTrigger value="usage">Utilisation</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="benefits" className="space-y-4">
-            <Card>
-              <CardContent className="pt-6">
-                <ul className="space-y-3">
-                  {remedy.benefits.map((benefit, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <Heart className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-                      <span>{benefit}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="preparation">
-            <Card>
-              <CardContent className="pt-6 space-y-4">
-                <div className="flex items-start gap-3">
-                  <Utensils className="w-5 h-5 text-green-600 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-medium mb-2">Comment préparer</h3>
-                    <p className="text-gray-700">{remedy.preparation}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="usage">
-            <Card>
-              <CardContent className="pt-6 space-y-4">
-                <div className="flex items-start gap-3">
-                  <CupSoda className="w-5 h-5 text-green-600 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-medium mb-2">Comment utiliser</h3>
-                    <p className="text-gray-700">{remedy.usage}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-        
-        {/* Maux traités */}
-        <div className="mt-8">
-          <h3 className="font-medium mb-3">Efficace contre</h3>
-          <div className="flex flex-wrap gap-2">
-            {remedy.ailments.map(ailment => (
-              <Badge key={ailment} variant="outline" className="bg-gray-50">
-                <Thermometer className="w-3 h-3 mr-1" />
-                {ailment}
-              </Badge>
-            ))}
+    <Layout>
+      <div className="max-w-5xl mx-auto pb-24">
+        {/* Navigation */}
+        <div className="bg-white sticky top-0 z-10 p-4 flex items-center justify-between border-b mb-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft size={20} />
+          </Button>
+          <div className="flex space-x-2">
+            <Button variant="ghost" size="icon">
+              <Share2 size={20} />
+            </Button>
+            <Button variant="ghost" size="icon">
+              <Bookmark size={20} />
+            </Button>
           </div>
         </div>
         
-        {/* Précautions */}
-        <div className="mt-8 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-          <div className="flex gap-3">
-            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
-            <div>
-              <h3 className="font-medium text-yellow-800 mb-1">Précautions</h3>
-              <p className="text-sm text-yellow-700">
-                Ces informations sont fournies à titre informatif uniquement et ne remplacent pas un avis médical professionnel. 
-                Consultez un professionnel de santé avant d'utiliser des remèdes traditionnels, particulièrement si vous êtes enceinte, 
-                allaitez, ou suivez un traitement médical.
-              </p>
+        {/* Image principale */}
+        <div className="relative">
+          <div className="h-64 md:h-80 w-full relative rounded-2xl overflow-hidden">
+            <img 
+              src={remedy.image} 
+              alt={remedy.name} 
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          </div>
+          <div className="absolute bottom-0 left-0 w-full p-6">
+            <div className="flex gap-2 mb-2">
+              {remedy.categories.map(category => (
+                <Badge key={category} className="bg-green-600 text-white">
+                  {category}
+                </Badge>
+              ))}
+            </div>
+            <h1 className="text-3xl font-bold text-white">{remedy.name}</h1>
+          </div>
+        </div>
+        
+        {/* Description et contenu */}
+        <div className="p-4 md:p-6">
+          {/* Rating */}
+          <div className="flex items-center gap-2 mb-6">
+            <div className="flex">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star 
+                  key={star} 
+                  className={`w-4 h-4 ${star <= 4 ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`} 
+                />
+              ))}
+            </div>
+            <span className="text-sm font-medium">4.0</span>
+            <span className="text-sm text-gray-500">(124 avis)</span>
+          </div>
+          
+          <p className="text-gray-700 mb-8 leading-relaxed">{remedy.description}</p>
+          
+          {/* Onglets d'informations */}
+          <Tabs defaultValue="benefits" className="w-full mb-8">
+            <TabsList className="grid w-full grid-cols-3 mb-6">
+              <TabsTrigger value="benefits" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">Bienfaits</TabsTrigger>
+              <TabsTrigger value="preparation" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">Préparation</TabsTrigger>
+              <TabsTrigger value="usage" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">Utilisation</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="benefits">
+              <Card className="border-0 shadow-lg bg-white">
+                <CardContent className="p-6">
+                  <ul className="space-y-4">
+                    {remedy.benefits.map((benefit, index) => (
+                      <li key={index} className="flex items-start gap-3">
+                        <div className="h-6 w-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <Check className="h-4 w-4 text-green-600" />
+                        </div>
+                        <span className="text-gray-700">{benefit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="preparation">
+              <Card className="border-0 shadow-lg bg-white">
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                      <Utensils className="h-5 w-5 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-lg mb-2">Comment préparer</h3>
+                      <p className="text-gray-700 leading-relaxed">{remedy.preparation}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="usage">
+              <Card className="border-0 shadow-lg bg-white">
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                      <CupSoda className="h-5 w-5 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-lg mb-2">Comment utiliser</h3>
+                      <p className="text-gray-700 leading-relaxed">{remedy.usage}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+          
+          {/* Maux traités */}
+          <div className="mb-10">
+            <h3 className="font-medium text-lg mb-4">Efficace contre</h3>
+            <div className="flex flex-wrap gap-2">
+              {remedy.ailments.map(ailment => (
+                <Badge key={ailment} variant="outline" className="bg-gray-50 px-3 py-1 text-sm">
+                  <Thermometer className="w-3 h-3 mr-1" />
+                  {ailment}
+                </Badge>
+              ))}
             </div>
           </div>
+          
+          {/* Validé par */}
+          <div className="mb-10">
+            <h3 className="font-medium text-lg mb-4">Validé par</h3>
+            <div className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
+              <Avatar className="h-12 w-12">
+                <AvatarFallback className="bg-green-100 text-green-600">
+                  DR
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h4 className="font-medium">Dr. Amadou Diop</h4>
+                <p className="text-sm text-gray-600">Spécialiste en phytothérapie et médecine traditionnelle</p>
+                <p className="text-xs text-gray-500 mt-1">Faculté de Médecine de Dakar</p>
+              </div>
+            </div>
+          </div>
+          
+          {/* Précautions */}
+          <div className="mb-10 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+            <div className="flex gap-4">
+              <div className="h-10 w-10 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
+                <AlertCircle className="h-5 w-5 text-yellow-600" />
+              </div>
+              <div>
+                <h3 className="font-medium text-yellow-800 mb-2">Précautions</h3>
+                <p className="text-sm text-yellow-700">
+                  Ces informations sont fournies à titre informatif uniquement et ne remplacent pas un avis médical professionnel. 
+                  Consultez un professionnel de santé avant d'utiliser des remèdes traditionnels, particulièrement si vous êtes enceinte, 
+                  allaitez, ou suivez un traitement médical.
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          {/* Remèdes similaires */}
+          {similarRemedies.length > 0 && (
+            <div className="mb-8">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-medium text-lg">Remèdes similaires</h3>
+                <Button variant="ghost" size="sm" className="text-green-600">
+                  Voir tout <ChevronRight size={16} />
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {similarRemedies.map(similar => (
+                  <Link 
+                    key={similar.id} 
+                    to={`/traditional-medicine/${similar.id}`} 
+                    className="block group"
+                  >
+                    <Card className="overflow-hidden group-hover:shadow-md transition-all">
+                      <div className="aspect-video relative">
+                        <img 
+                          src={similar.image} 
+                          alt={similar.name} 
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                        <div className="absolute bottom-0 left-0 w-full p-3">
+                          <h4 className="text-white font-medium">{similar.name}</h4>
+                        </div>
+                      </div>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
-    </div>
+    </Layout>
   );
 };
 

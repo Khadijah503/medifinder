@@ -1,13 +1,13 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Leaf, Droplet, Heart, Search, Flower, ChevronRight, Apple, CupSoda } from 'lucide-react';
-import HeaderBar from '@/components/HeaderBar';
-import NavBar from '@/components/NavBar';
+import { Leaf, Search, Filter, ChevronRight, Plus } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import Layout from '@/components/Layout';
+import { Button } from '@/components/ui/button';
 
 // Types pour nos remèdes traditionnels
 interface TraditionalRemedy {
@@ -22,6 +22,25 @@ interface TraditionalRemedy {
   ailments: string[];
 }
 
+// Catégories de maux
+const ailmentCategories = [
+  { id: 'skin', name: 'Problèmes cutanés (peau)', icon: '🧴' },
+  { id: 'digestive', name: 'Troubles digestifs', icon: '🍽️' },
+  { id: 'respiratory', name: 'Affections respiratoires', icon: '🫁' },
+  { id: 'inflammation', name: 'Inflammations et douleurs', icon: '🔥' },
+  { id: 'wounds', name: 'Brûlures et plaies', icon: '🩹' },
+  { id: 'all', name: 'Tous les remèdes', icon: '🌿' },
+];
+
+// Classification des maux par catégorie
+const ailmentsByCategory = {
+  skin: ['Eczéma', 'Acné', 'Psoriasis', 'Démangeaisons', 'Sécheresse cutanée'],
+  digestive: ['Ballonnements', 'Constipation', 'Nausées', 'Digestion difficile', 'Maux d\'estomac'],
+  respiratory: ['Toux', 'Rhume', 'Maux de gorge', 'Congestion nasale', 'Bronchite'],
+  inflammation: ['Douleurs articulaires', 'Inflammations', 'Maux de tête', 'Fièvre'],
+  wounds: ['Brûlures légères', 'Coupures', 'Écorchures', 'Piqûres d\'insectes'],
+};
+
 // Liste des remèdes traditionnels
 const traditionalRemedies: TraditionalRemedy[] = [
   {
@@ -33,7 +52,7 @@ const traditionalRemedies: TraditionalRemedy[] = [
     usage: 'Prendre une cuillère à café 2-3 fois par jour, particulièrement efficace contre les rhumes et maux de gorge',
     image: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?q=80&w=800&auto=format&fit=crop',
     categories: ['Anti-inflammatoire', 'Immunité'],
-    ailments: ['Toux', 'Maux de gorge', 'Fatigue']
+    ailments: ['Toux', 'Maux de gorge', 'Fatigue', 'Brûlures légères']
   },
   {
     id: '2',
@@ -55,7 +74,7 @@ const traditionalRemedies: TraditionalRemedy[] = [
     usage: 'Prendre une cuillère de poudre dans les repas ou boire une tasse d\'infusion par jour',
     image: 'https://images.unsplash.com/photo-1515672306972-c6ac8dc941ca?q=80&w=800&auto=format&fit=crop',
     categories: ['Super-aliment', 'Immunité', 'Anti-inflammatoire'],
-    ailments: ['Fatigue', 'Carences nutritionnelles', 'Inflammation']
+    ailments: ['Fatigue', 'Carences nutritionnelles', 'Inflammation', 'Eczéma']
   },
   {
     id: '4',
@@ -66,7 +85,7 @@ const traditionalRemedies: TraditionalRemedy[] = [
     usage: 'Boire une tasse d\'infusion 2-3 fois par jour, particulièrement efficace contre les nausées et les troubles digestifs',
     image: 'https://images.unsplash.com/photo-1573246123716-6b1782bfc499?q=80&w=800&auto=format&fit=crop',
     categories: ['Digestif', 'Anti-inflammatoire'],
-    ailments: ['Nausées', 'Digestion difficile', 'Maux d\'estomac']
+    ailments: ['Nausées', 'Digestion difficile', 'Maux d\'estomac', 'Inflammation']
   },
   {
     id: '5',
@@ -77,7 +96,7 @@ const traditionalRemedies: TraditionalRemedy[] = [
     usage: 'Boire une tasse le matin à jeun ou au premier signe de rhume ou mal de gorge',
     image: 'https://images.unsplash.com/photo-1582499571609-31cc72800803?q=80&w=800&auto=format&fit=crop',
     categories: ['Immunité', 'Anti-inflammatoire'],
-    ailments: ['Rhume', 'Maux de gorge', 'Fatigue saisonnière']
+    ailments: ['Rhume', 'Maux de gorge', 'Fatigue saisonnière', 'Congestion nasale']
   },
   {
     id: '6',
@@ -88,7 +107,7 @@ const traditionalRemedies: TraditionalRemedy[] = [
     usage: 'Consommer comme boisson ou en poudre ajoutée aux aliments, idéal pour les enfants et les femmes enceintes',
     image: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?q=80&w=800&auto=format&fit=crop',
     categories: ['Super-aliment', 'Digestif'],
-    ailments: ['Carences en calcium', 'Fatigue', 'Constipation']
+    ailments: ['Carences en calcium', 'Fatigue', 'Constipation', 'Sécheresse cutanée']
   },
   {
     id: '7',
@@ -99,179 +118,191 @@ const traditionalRemedies: TraditionalRemedy[] = [
     usage: 'Boire une tasse après les repas pour faciliter la digestion ou pour soulager les maux de tête',
     image: 'https://images.unsplash.com/photo-1582735689369-4fe89db7114c?q=80&w=800&auto=format&fit=crop',
     categories: ['Digestif', 'Anti-douleur'],
-    ailments: ['Ballonnements', 'Maux de tête', 'Mauvaise haleine']
+    ailments: ['Ballonnements', 'Maux de tête', 'Mauvaise haleine', 'Digestion difficile']
+  },
+  {
+    id: '8',
+    name: 'Aloe Vera',
+    description: 'Gel frais extrait des feuilles d\'aloe vera',
+    benefits: ['Hydratant', 'Cicatrisant', 'Anti-inflammatoire', 'Apaisant'],
+    preparation: 'Extraire le gel d\'une feuille d\'aloe vera fraîche et l\'appliquer directement sur la peau',
+    usage: 'Appliquer sur les zones touchées 2-3 fois par jour pour les problèmes de peau, brûlures ou irritations',
+    image: 'https://images.unsplash.com/photo-1596046416175-09a660513f78?q=80&w=800&auto=format&fit=crop',
+    categories: ['Soins de la peau', 'Anti-inflammatoire'],
+    ailments: ['Brûlures légères', 'Acné', 'Eczéma', 'Psoriasis', 'Coups de soleil']
   }
 ];
 
-// Liste des catégories
-const categories = [
-  { name: 'Tout', icon: Leaf },
-  { name: 'Digestif', icon: CupSoda },
-  { name: 'Anti-inflammatoire', icon: Droplet },
-  { name: 'Immunité', icon: Heart },
-  { name: 'Super-aliment', icon: Apple },
-  { name: 'Cardiovasculaire', icon: Heart },
-];
-
-// Liste des maux courants
-const commonAilments = [
-  'Maux de tête',
-  'Ballonnements',
-  'Toux',
-  'Rhume',
-  'Fatigue',
-  'Nausées',
-  'Maux de gorge',
-  'Constipation',
-  'Hypertension',
-  'Inflammation'
-];
-
-const TraditionalMedicinePage = () => {
+const TraditionalMedicinePage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('Tout');
-
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  
   // Filtrer les remèdes selon la recherche et la catégorie
-  const filteredRemedies = traditionalRemedies.filter(remedy => {
-    const matchesSearch = 
-      remedy.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      remedy.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      remedy.ailments.some(ailment => ailment.toLowerCase().includes(searchQuery.toLowerCase()));
+  const getFilteredRemediesByAilments = (category: string) => {
+    if (category === 'all') {
+      return traditionalRemedies.filter(remedy => 
+        remedy.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        remedy.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        remedy.ailments.some(ailment => ailment.toLowerCase().includes(searchQuery.toLowerCase()))
+      );
+    }
     
-    const matchesCategory = selectedCategory === 'Tout' || remedy.categories.includes(selectedCategory);
+    const relevantAilments = ailmentsByCategory[category as keyof typeof ailmentsByCategory] || [];
     
-    return matchesSearch && matchesCategory;
-  });
+    return traditionalRemedies.filter(remedy => {
+      const matchesSearch = 
+        remedy.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        remedy.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        remedy.ailments.some(ailment => ailment.toLowerCase().includes(searchQuery.toLowerCase()));
+      
+      const matchesCategory = remedy.ailments.some(ailment => 
+        relevantAilments.some(relevantAilment => 
+          ailment.toLowerCase().includes(relevantAilment.toLowerCase())
+        )
+      );
+      
+      return matchesSearch && (category === 'all' || matchesCategory);
+    });
+  };
 
   return (
-    <div className="pb-24">
-      <HeaderBar 
-        title="Médecine Traditionnelle" 
-        showBackButton={true}
-        showSearch={true}
-        showAvatar={true}
-      />
-
-      {/* Bannière */}
-      <div className="bg-gradient-to-r from-green-700 to-green-600 text-white p-5 rounded-b-3xl shadow">
-        <h1 className="text-2xl font-bold mb-2">Remèdes Traditionnels</h1>
-        <p className="text-sm mb-4 opacity-90">Découvrez les secrets de la médecine traditionnelle africaine</p>
-        
-        <div className="relative mb-2">
-          <Input
-            type="text"
-            placeholder="Rechercher un remède ou un symptôme..."
-            className="w-full bg-white text-gray-800 px-5 py-3 rounded-lg"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+    <Layout title="Médecine Traditionnelle" showBackButton={true} showSearch={true}>
+      <div className="max-w-5xl mx-auto px-4 py-6 md:px-6 md:pt-8 pb-24">
+        {/* Bannière */}
+        <div className="relative mb-8 overflow-hidden rounded-3xl">
+          <div className="absolute inset-0 bg-gradient-to-r from-green-700/90 to-green-600/90" />
+          <img 
+            src="https://images.unsplash.com/photo-1540420828642-fca2c5c18abe?q=80&w=2000&auto=format&fit=crop" 
+            alt="Herbs and natural remedies" 
+            className="w-full h-48 md:h-64 object-cover mix-blend-overlay"
           />
-          <Search size={20} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+          <div className="relative p-6 md:p-8 text-white">
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">Remèdes Traditionnels</h1>
+            <p className="mb-6 max-w-md">Découvrez les secrets de la médecine traditionnelle africaine pour soulager vos maux naturellement</p>
+            
+            <div className="relative bg-white/20 backdrop-blur-sm rounded-lg p-1 flex items-center">
+              <Input
+                type="text"
+                placeholder="Rechercher un remède ou un symptôme..."
+                className="bg-transparent border-none w-full text-white placeholder:text-white/70 focus-visible:outline-none focus-visible:ring-0"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <Search size={18} className="absolute right-3 text-white" />
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Catégories en scroll horizontal */}
-      <div className="px-4 mt-4">
-        <div className="overflow-x-auto hide-scrollbar pb-2">
-          <div className="flex space-x-2 min-w-max">
-            {categories.map((category) => {
-              const Icon = category.icon;
-              const isActive = selectedCategory === category.name;
-              return (
-                <button
-                  key={category.name}
-                  onClick={() => setSelectedCategory(category.name)}
-                  className={`flex items-center space-x-2 py-2 px-4 rounded-full text-sm whitespace-nowrap ${
-                    isActive
-                      ? "bg-green-600 text-white"
-                      : "bg-green-50 text-green-700"
-                  }`}
+        {/* Catégories de maux en tabs */}
+        <Tabs defaultValue="all" value={selectedCategory} onValueChange={setSelectedCategory} className="mb-8">
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Catégories de maux</h2>
+            <TabsList className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 bg-transparent">
+              {ailmentCategories.map(category => (
+                <TabsTrigger 
+                  key={category.id} 
+                  value={category.id}
+                  className="data-[state=active]:bg-medifinder-primary data-[state=active]:text-white"
                 >
-                  <Icon size={16} />
-                  <span>{category.name}</span>
-                </button>
-              );
-            })}
+                  <span className="mr-2">{category.icon}</span>
+                  <span className="hidden md:inline">{category.name}</span>
+                  <span className="md:hidden">{category.name.split(' ')[0]}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
           </div>
-        </div>
-      </div>
 
-      {/* Maux courants */}
-      <div className="px-4 mt-4">
-        <h3 className="font-medium text-gray-600 mb-2">Maux courants</h3>
-        <div className="flex flex-wrap gap-2">
-          {commonAilments.map(ailment => (
-            <Badge
-              key={ailment}
-              variant="outline"
-              className="bg-green-50 text-green-700 hover:bg-green-100 cursor-pointer"
-              onClick={() => setSearchQuery(ailment)}
-            >
-              {ailment}
-            </Badge>
+          {ailmentCategories.map(category => (
+            <TabsContent key={category.id} value={category.id} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {getFilteredRemediesByAilments(category.id).length > 0 ? (
+                  getFilteredRemediesByAilments(category.id).map(remedy => (
+                    <Link key={remedy.id} to={`/traditional-medicine/${remedy.id}`} className="block">
+                      <Card className="overflow-hidden h-full transition-all hover:shadow-md">
+                        <div className="aspect-video relative">
+                          <img 
+                            src={remedy.image} 
+                            alt={remedy.name} 
+                            className="h-full w-full object-cover"
+                          />
+                          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                            <h3 className="text-white font-semibold">{remedy.name}</h3>
+                          </div>
+                        </div>
+                        <CardContent className="p-4">
+                          <div className="flex flex-wrap gap-1 mb-2">
+                            {remedy.categories.slice(0, 2).map(cat => (
+                              <Badge key={cat} variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                                {cat}
+                              </Badge>
+                            ))}
+                          </div>
+                          <p className="text-sm text-gray-600 line-clamp-2 mb-3">{remedy.description}</p>
+                          <div className="flex justify-between items-center">
+                            <div className="text-xs text-gray-500">
+                              {remedy.ailments.slice(0, 3).join(', ')}
+                              {remedy.ailments.length > 3 ? '...' : ''}
+                            </div>
+                            <Button variant="ghost" size="sm" className="text-green-600 p-0">
+                              Voir <ChevronRight size={14} />
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  ))
+                ) : (
+                  <div className="col-span-full text-center py-10">
+                    <Leaf className="mx-auto h-12 w-12 text-gray-300 mb-3" />
+                    <h3 className="text-lg font-medium text-gray-800 mb-1">Aucun remède trouvé</h3>
+                    <p className="text-gray-500 mb-4">Aucun remède ne correspond à votre recherche</p>
+                    <Button onClick={() => setSearchQuery('')}>
+                      Réinitialiser la recherche
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
           ))}
-        </div>
-      </div>
+        </Tabs>
 
-      {/* Liste des remèdes */}
-      <div className="px-4 mt-6">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="font-semibold text-lg">Remèdes Traditionnels</h2>
-          <Link to="/traditional-medicine/all" className="text-green-600 text-sm font-medium flex items-center">
-            Voir tout <ChevronRight size={16} />
-          </Link>
-        </div>
-
-        {filteredRemedies.length === 0 ? (
-          <div className="text-center py-8">
-            <Flower className="mx-auto mb-3 text-gray-400" size={40} />
-            <p className="text-gray-500">Aucun remède trouvé pour "{searchQuery}"</p>
+        {/* Section populaires */}
+        <section className="mb-8">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-semibold text-gray-800">Remèdes populaires</h2>
+            <Button variant="ghost" size="sm" className="text-green-600">
+              Voir tout <ChevronRight size={16} />
+            </Button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4">
-            {filteredRemedies.map(remedy => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {traditionalRemedies.slice(0, 4).map(remedy => (
               <Link key={remedy.id} to={`/traditional-medicine/${remedy.id}`}>
                 <Card className="overflow-hidden hover:shadow-md transition-all">
-                  <div className="flex h-32">
-                    <div className="h-full w-1/3 flex-shrink-0">
-                      <img 
-                        src={remedy.image} 
-                        alt={remedy.name} 
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                    <CardContent className="p-3 flex-1">
-                      <div className="flex flex-wrap gap-1 mb-1">
-                        {remedy.categories.slice(0, 2).map(category => (
-                          <Badge key={category} className="bg-green-100 text-green-700 text-[10px]">
-                            {category}
+                  <div className="aspect-square relative">
+                    <img 
+                      src={remedy.image} 
+                      alt={remedy.name} 
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                    <div className="absolute bottom-0 left-0 w-full p-3">
+                      <h3 className="text-white font-medium mb-1">{remedy.name}</h3>
+                      <div className="flex flex-wrap gap-1">
+                        {remedy.categories.slice(0, 1).map(cat => (
+                          <Badge key={cat} className="bg-green-600 text-white text-xs">
+                            {cat}
                           </Badge>
                         ))}
                       </div>
-                      <h3 className="font-medium mb-1">{remedy.name}</h3>
-                      <p className="text-xs text-gray-600 line-clamp-2">{remedy.description}</p>
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {remedy.ailments.slice(0, 2).map(ailment => (
-                          <span key={ailment} className="text-[10px] text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                            {ailment}
-                          </span>
-                        ))}
-                        {remedy.ailments.length > 2 && (
-                          <span className="text-[10px] text-gray-500">+{remedy.ailments.length - 2}</span>
-                        )}
-                      </div>
-                    </CardContent>
+                    </div>
                   </div>
                 </Card>
               </Link>
             ))}
           </div>
-        )}
+        </section>
       </div>
-
-      {/* NavBar en bas */}
-      <NavBar />
-    </div>
+    </Layout>
   );
 };
 
